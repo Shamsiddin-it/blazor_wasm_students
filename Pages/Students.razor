@@ -1,0 +1,84 @@
+﻿@page "/students"
+@using blazor_wasm.Models
+@inject blazor_wasm.Services.IStudentsApi Api
+@inject NavigationManager Nav
+
+<h3>Students</h3>
+
+<button @onclick="GoCreate">+ Add student</button>
+
+@if (_loading)
+{
+    <p>Loading...</p>
+}
+else if (!string.IsNullOrWhiteSpace(_error))
+{
+    <p style="color:red">@_error</p>
+}
+else if (_students.Count == 0)
+{
+    <p>No students.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Id</th><th>Fullname</th><th>Email</th><th>Birthdate</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in _students)
+        {
+            <tr>
+                <td>@s.Id</td>
+                <td>@s.FullName</td>
+                <td>@s.Email</td>
+                <td>@s.BirthDate</td>
+                @* <td>
+                    <button @onclick="() => GoEdit(s.Id)">Edit</button>
+                    <button @onclick="() => Delete(s.Id)">Delete</button>
+                </td> *@
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<StudentDto> _students = new();
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _students = await Api.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    void GoCreate() => Nav.NavigateTo("/students/create");
+    @* void GoEdit(int id) => Nav.NavigateTo($"/students/edit/{id}"); *@
+
+    @* private async Task Delete(int id)
+    {
+        try
+        {
+            await Api.DeleteAsync(id);
+            _students.RemoveAll(x => x.Id == id);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    } *@
+}

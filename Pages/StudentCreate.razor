@@ -1,0 +1,65 @@
+﻿@page "/students/create"
+@using blazor_wasm.Models
+@inject blazor_wasm.Services.IStudentsApi Api
+@inject NavigationManager Nav
+
+<h3>Create Student</h3>
+
+<EditForm Model="_model" OnValidSubmit="Create">
+    @* <DataAnnotationsValidator /> *@
+    @* <ValidationSummary /> *@
+
+    <div>
+        <label>Full name</label>
+        <InputText @bind-Value="_model.FullName" />
+        <ValidationMessage For="() => _model.FullName" />
+    </div>
+
+    <div>
+        <label>Email</label>
+        <InputText @bind-Value="_model.Email" />
+        <ValidationMessage For="() => _model.Email" />
+    </div>
+
+    <div>
+        <label>BirthDate</label>
+        <InputDate @bind-Value="_model.BirthDate" />
+        <ValidationMessage For="() => _model.BirthDate" />
+    </div>
+
+    <button type="submit" disabled="@_saving">Save</button>
+    <button type="button" @onclick="Back">Cancel</button>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <p style="color:red">@_error</p>
+    }
+</EditForm>
+
+@code {
+    private CreateStudentRequest _model = new();
+    private bool _saving;
+    private string? _error;
+
+    private async Task Create()
+    {
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            await Api.CreateAsync(_model);
+            Nav.NavigateTo("/students");
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    void Back() => Nav.NavigateTo("/students");
+}
